@@ -1,0 +1,1900 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Biodiesel Virtual Lab</title>
+    <style>
+      :root {
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        --bg1: #e9fbf4;
+        --bg2: #d6f4f7;
+        --gl: rgba(255, 255, 255, 0.62);
+        --tx: #0e2a2a;
+        --mu: #476;
+        --em: #10b981;
+        --tq: #14b8c6;
+        --gd: #f5b82e;
+        --bd: rgba(16, 185, 129, 0.3);
+        --sh: 0 8px 28px rgba(8, 80, 70, 0.15);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg1: #06201d;
+          --bg2: #08303a;
+          --gl: rgba(20, 50, 50, 0.6);
+          --tx: #e6fbf5;
+          --mu: #9cc;
+          --sh: 0 8px 28px rgba(0, 0, 0, 0.4);
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg1: #06201d;
+        --bg2: #08303a;
+        --gl: rgba(20, 50, 50, 0.6);
+        --tx: #e6fbf5;
+        --mu: #9cc;
+        --sh: 0 8px 28px rgba(0, 0, 0, 0.4);
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        color: var(--tx);
+        background: linear-gradient(135deg, var(--bg1), var(--bg2)) fixed;
+      }
+      header {
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 5;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 14px;
+        background: var(--gl);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--bd);
+        flex-wrap: wrap;
+      }
+      header b {
+        font-size: 14px;
+      }
+      .pg {
+        flex: 1;
+        min-width: 100px;
+        height: 10px;
+        border-radius: 9px;
+        background: rgba(0, 0, 0, 0.12);
+        overflow: hidden;
+      }
+      .pg i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, var(--em), var(--tq), var(--gd));
+        transition: width 0.6s;
+      }
+      .chip {
+        padding: 4px 10px;
+        border-radius: 20px;
+        background: var(--gl);
+        border: 1px solid var(--bd);
+        font-size: 13px;
+      }
+      main {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      .card {
+        background: var(--gl);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--bd);
+        border-radius: 20px;
+        padding: 18px;
+        box-shadow: var(--sh);
+        margin-bottom: 14px;
+        animation: in 0.5s;
+      }
+      @keyframes in {
+        from {
+          opacity: 0;
+          transform: translateY(14px) scale(0.98);
+        }
+      }
+      h1 {
+        font-size: clamp(30px, 7vw, 56px);
+        margin: 0.2em 0;
+        background: linear-gradient(90deg, var(--em), var(--tq), var(--gd));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      h2 {
+        margin: 0.2em 0;
+      }
+      .mu {
+        color: var(--mu);
+      }
+      .c {
+        text-align: center;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border: 0;
+        border-radius: 14px;
+        padding: 10px 18px;
+        color: #fff;
+        background: linear-gradient(135deg, var(--em), var(--tq));
+        box-shadow: var(--sh);
+        transition: transform 0.15s;
+      }
+      button:hover:not(:disabled) {
+        transform: translateY(-2px);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      button.g {
+        background: linear-gradient(135deg, var(--gd), #e89a10);
+        color: #2b1d00;
+      }
+      button.o {
+        background: var(--gl);
+        color: var(--tx);
+        border: 1px solid var(--bd);
+      }
+      input {
+        font: inherit;
+        width: 100%;
+        padding: 11px;
+        border-radius: 12px;
+        border: 1px solid var(--bd);
+        background: var(--gl);
+        color: var(--tx);
+        margin: 6px 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 10px;
+      }
+      .tile {
+        padding: 14px;
+        border-radius: 16px;
+        background: var(--gl);
+        border: 1px solid var(--bd);
+        text-align: center;
+        cursor: pointer;
+        transition: 0.2s;
+        color: var(--tx);
+      }
+      .tile:hover {
+        transform: translateY(-3px) rotate(-1deg);
+      }
+      .tile.on {
+        outline: 3px solid var(--em);
+      }
+      .tile .e {
+        font-size: 34px;
+      }
+      .lock {
+        opacity: 0.45;
+        pointer-events: none;
+      }
+      .done {
+        border-color: var(--em);
+        background: rgba(16, 185, 129, 0.18);
+      }
+      .bot {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        margin-bottom: 12px;
+      }
+      .av {
+        font-size: 34px;
+        animation: fl 3s infinite;
+      }
+      .bub {
+        background: var(--gl);
+        border: 1px solid var(--bd);
+        padding: 10px 14px;
+        border-radius: 4px 16px 16px 16px;
+        flex: 1;
+      }
+      @keyframes fl {
+        50% {
+          transform: translateY(-5px);
+        }
+      }
+      .opt {
+        display: block;
+        width: 100%;
+        text-align: left;
+        margin: 6px 0;
+        background: var(--gl);
+        color: var(--tx);
+        border: 1px solid var(--bd);
+      }
+      .ok {
+        background: rgba(16, 185, 129, 0.35) !important;
+      }
+      .no {
+        background: rgba(239, 68, 68, 0.35) !important;
+      }
+      .flask {
+        font-size: 90px;
+        animation: fl 2.4s infinite;
+        filter: drop-shadow(0 12px 14px rgba(20, 184, 198, 0.4));
+      }
+      .bub2 {
+        position: fixed;
+        bottom: -30px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #fff8, var(--tq));
+        animation: up linear infinite;
+        z-index: -1;
+      }
+      @keyframes up {
+        to {
+          transform: translateY(-110vh);
+        }
+      }
+      .lab {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      @media (max-width: 700px) {
+        .lab {
+          grid-template-columns: 1fr;
+        }
+      }
+      .stage {
+        perspective: 700px;
+        min-height: 190px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+      .beaker {
+        width: 130px;
+        height: 150px;
+        border: 3px solid var(--tq);
+        border-top: 0;
+        border-radius: 0 0 24px 24px;
+        position: relative;
+        background: rgba(255, 255, 255, 0.2);
+        transform: rotateX(12deg) rotateY(-12deg);
+        overflow: hidden;
+      }
+      .beaker .liq {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        background: linear-gradient(var(--gd), #c98b0a);
+        transition: height 1s;
+        height: 0;
+      }
+      .mol {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: flex-start;
+        position: relative;
+        padding: 8px;
+      }
+      .mol .gb {
+        width: 16px;
+        height: 70px;
+        border-radius: 8px;
+        background: #8a5a2b;
+        position: absolute;
+        left: 8px;
+        top: 8px;
+        transition: transform 1.4s;
+      }
+      .mol .ch {
+        margin-left: 26px;
+        width: 120px;
+        height: 20px;
+        border-radius: 12px;
+        background: #d9a34a;
+        font-size: 11px;
+        text-align: center;
+        color: #2b1d00;
+        transition: all 1.4s;
+      }
+      .mol.go .ch {
+        transform: translateX(70px);
+        background: var(--gd);
+        box-shadow: 0 0 14px var(--gd);
+      }
+      .mol.go .gb {
+        transform: translateX(-12px) scale(1.1);
+      }
+      .eq {
+        font-family: ui-monospace, Menlo, monospace;
+        background: rgba(0, 0, 0, 0.08);
+        padding: 10px;
+        border-radius: 12px;
+        overflow-x: auto;
+        font-size: 13px;
+      }
+      .bar {
+        height: 22px;
+        border-radius: 12px;
+        background: linear-gradient(90deg, var(--em), var(--gd));
+        color: #012;
+        padding: 0 10px;
+        font-size: 12px;
+        line-height: 22px;
+        transition: width 1.2s;
+        margin: 4px 0;
+      }
+      .fun {
+        width: 150px;
+        cursor: pointer;
+      }
+      .lay {
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .lay:hover {
+        opacity: 0.8;
+      }
+      .dot {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #a0522d;
+        margin: 2px;
+        transition: 0.5s;
+      }
+      .bottle {
+        width: 110px;
+        height: 200px;
+        margin: auto;
+        border: 3px solid var(--tq);
+        border-radius: 30px 30px 20px 20px;
+        position: relative;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.25);
+        box-shadow: inset 0 0 20px #fff6;
+      }
+      .bottle i {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: 0;
+        background: linear-gradient(#ffd34d, #f0a800);
+        animation: fill 2.5s forwards;
+      }
+      @keyframes fill {
+        to {
+          height: 80%;
+        }
+      }
+      .conf {
+        position: fixed;
+        top: -20px;
+        font-size: 22px;
+        animation: cf 2.6s linear forwards;
+        z-index: 9;
+      }
+      @keyframes cf {
+        to {
+          transform: translateY(105vh) rotate(540deg);
+        }
+      }
+      .cert {
+        border: 6px double var(--gd);
+        text-align: center;
+        padding: 26px;
+        border-radius: 12px;
+        background: var(--gl);
+      }
+      .warn {
+        background: rgba(239, 68, 68, 0.2);
+        border: 1px solid #e44;
+        padding: 8px 12px;
+        border-radius: 12px;
+        margin: 8px 0;
+      }
+      body {
+        background: linear-gradient(120deg, var(--bg1), var(--bg2), var(--bg1))
+          fixed;
+        background-size: 300% 300%;
+        animation: ag 20s ease infinite;
+      }
+      @keyframes ag {
+        50% {
+          background-position: 100% 50%;
+        }
+      }
+      h1 {
+        background-size: 200% auto;
+        animation: sh 5s linear infinite;
+      }
+      @keyframes sh {
+        to {
+          background-position: 200% center;
+        }
+      }
+      .card {
+        box-shadow:
+          0 0 0 1px var(--bd),
+          0 12px 36px rgba(20, 184, 198, 0.22);
+      }
+      button.g {
+        animation: pl 2s infinite;
+      }
+      @keyframes pl {
+        50% {
+          box-shadow: 0 0 0 9px rgba(245, 184, 46, 0.25);
+        }
+      }
+      .tile .e {
+        display: inline-block;
+        transition: 0.3s;
+      }
+      .tile:hover .e {
+        transform: scale(1.25) rotate(8deg);
+      }
+      .tile:hover {
+        box-shadow: 0 0 22px rgba(20, 184, 198, 0.5);
+      }
+      .grid .tile:nth-child(4n + 1) {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), var(--gl));
+      }
+      .grid .tile:nth-child(4n + 2) {
+        background: linear-gradient(135deg, rgba(20, 184, 198, 0.3), var(--gl));
+      }
+      .grid .tile:nth-child(4n + 3) {
+        background: linear-gradient(135deg, rgba(245, 184, 46, 0.3), var(--gl));
+      }
+      .grid .tile:nth-child(4n) {
+        background: linear-gradient(
+          135deg,
+          rgba(139, 92, 246, 0.22),
+          var(--gl)
+        );
+      }
+      .fin {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        background: radial-gradient(
+          circle at 50% 40%,
+          rgba(6, 40, 36, 0.88),
+          rgba(2, 12, 20, 0.97)
+        );
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        text-align: center;
+        padding: 20px;
+        font-size: clamp(18px, 4.5vw, 30px);
+        font-weight: 700;
+      }
+      .fl {
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fi 1.2s forwards;
+      }
+      @keyframes fi {
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .fw {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        animation: fwk 1.4s forwards;
+      }
+      @keyframes fwk {
+        to {
+          transform: translate(var(--x), var(--y)) scale(0.2);
+          opacity: 0;
+        }
+      }
+      @keyframes rise {
+        to {
+          transform: translateY(-320px);
+        }
+      }
+      #bg3d {
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .hore {
+        position: fixed;
+        left: 50%;
+        top: 40%;
+        transform: translate(-50%, -50%);
+        font-size: clamp(40px, 12vw, 90px);
+        font-weight: 900;
+        color: var(--gd);
+        text-shadow:
+          0 4px 0 #b07800,
+          0 0 30px #fff;
+        animation: pop 1.3s forwards;
+        z-index: 10;
+        pointer-events: none;
+      }
+      @keyframes pop {
+        0% {
+          transform: translate(-50%, -50%) scale(0.2);
+          opacity: 0;
+        }
+        30% {
+          transform: translate(-50%, -50%) scale(1.2);
+          opacity: 1;
+        }
+        100% {
+          transform: translate(-50%, -70%) scale(1);
+          opacity: 0;
+        }
+      }
+      @media print {
+        #bg3d {
+          display: none;
+        }
+        header,
+        .np,
+        .bub2 {
+          display: none !important;
+        }
+        body {
+          background: #fff;
+          color: #000;
+        }
+        .card {
+          box-shadow: none;
+          border: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>🧪 Biodiesel Virtual Lab</b>
+      <div class="pg"><i id="pb"></i></div>
+      <span class="chip" id="sc">Skor 0</span
+      ><button class="o" id="mu" style="padding: 4px 10px">🔊</button>
+    </header>
+    <main id="app"></main>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+      const $ = (s) => document.querySelector(s);
+      let S = {
+        scr: "welcome",
+        name: "",
+        cls: "",
+        ice: 0,
+        ii: 0,
+        mq: [null, null, null, null],
+        act: [0, 0, 0, 0],
+        apd: {},
+        k3: 0,
+        kat: 0,
+        bk: [],
+        q: 0,
+        qi: 0,
+        qa: null,
+        timer: 0,
+        tl: 0,
+        seen: {},
+        clean: 6,
+      };
+      let mute = false,
+        ctx;
+      function beep(f, d = 0.15) {
+        if (mute) return;
+        try {
+          ctx = ctx || new AudioContext();
+          const o = ctx.createOscillator(),
+            g = ctx.createGain();
+          o.frequency.value = f;
+          g.gain.value = 0.05;
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start();
+          o.stop(ctx.currentTime + d);
+        } catch (e) {}
+      }
+      $("#mu").onclick = () => {
+        mute = !mute;
+        $("#mu").textContent = mute ? "🔇" : "🔊";
+        mute ? stopMus() : startMus();
+      };
+      function confetti() {
+        for (let i = 0; i < 45; i++) {
+          const s = document.createElement("span");
+          s.className = "conf";
+          s.textContent = ["🎉", "✨", "🟡", "💚", "🔹"][i % 5];
+          s.style.left = Math.random() * 100 + "vw";
+          s.style.animationDelay = Math.random() * 0.8 + "s";
+          document.body.appendChild(s);
+          setTimeout(() => s.remove(), 3600);
+        }
+      }
+      for (let i = 0; i < 10; i++) {
+        const b = document.createElement("div");
+        b.className = "bub2";
+        const z = 10 + Math.random() * 30;
+        b.style.cssText = `left:${Math.random() * 100}vw;width:${z}px;height:${z}px;animation-duration:${8 + Math.random() * 10}s;animation-delay:${-Math.random() * 10}s;opacity:.5`;
+        document.body.appendChild(b);
+      }
+      const bot = (t) =>
+        `<div class="bot"><div class="av">🧑‍🔬</div><div class="bub"><b>Asisten Lab, Dr. Eko:</b> ${t}</div></div>`;
+      const ICE = [
+        [
+          "Minyak jelantah masih berpotensi diolah menjadi produk bermanfaat.",
+          1,
+          "Fakta! Minyak jelantah bisa jadi bahan baku biodiesel, sabun, dan lainnya.",
+        ],
+        [
+          "Biodiesel termasuk energi alternatif.",
+          1,
+          "Fakta! Biodiesel berasal dari minyak atau lemak yang dapat diperbarui.",
+        ],
+        [
+          "Gliserol adalah salah satu produk samping transesterifikasi.",
+          1,
+          "Fakta! Gliserol terbentuk bersama metil ester.",
+        ],
+        [
+          "Semua minyak jelantah memiliki kualitas yang sama.",
+          0,
+          "Mitos! Kualitas bergantung pada jenis minyak, berapa kali dipakai, dan kotorannya.",
+        ],
+        [
+          "Transesterifikasi berhubungan dengan perubahan trigliserida menjadi ester.",
+          1,
+          "Fakta! Trigliserida bereaksi dengan alkohol menjadi metil ester dan gliserol.",
+        ],
+      ];
+      const CAT = [
+        [
+          "Gelas ukur",
+          "📏",
+          "Alat",
+          "Mengukur volume cairan.",
+          "Berskala, terbuat dari kaca atau plastik.",
+          "Hati-hati pecah",
+        ],
+        [
+          "Gelas kimia",
+          "🥛",
+          "Alat",
+          "Wadah mencampur dan memanaskan larutan.",
+          "Tahan panas (kaca borosilikat).",
+          "Awas panas",
+        ],
+        [
+          "Corong pisah",
+          "🏺",
+          "Alat",
+          "Memisahkan dua cairan yang tidak bercampur.",
+          "Berkeran di bawah, berbentuk buah pir.",
+          "Pegang dengan penyangga",
+        ],
+        [
+          "Termometer",
+          "🌡️",
+          "Alat",
+          "Memantau suhu campuran.",
+          "Berskala suhu.",
+          "Jangan dipakai mengaduk",
+        ],
+        [
+          "Pengaduk",
+          "🥢",
+          "Alat",
+          "Mengaduk campuran agar merata.",
+          "Batang kaca atau plastik.",
+          "Hati-hati pecah",
+        ],
+        [
+          "Wadah penampung",
+          "🪣",
+          "Alat",
+          "Menampung hasil atau limbah.",
+          "Tertutup rapat dan berlabel.",
+          "Beri label",
+        ],
+        [
+          "Alat pemanas",
+          "🔥",
+          "Alat",
+          "Memberi panas terkendali pada campuran.",
+          "Permukaan sangat panas.",
+          "⚠ Panas, jauhkan dari metanol",
+        ],
+        [
+          "Minyak jelantah",
+          "🛢️",
+          "Bahan",
+          "Bahan baku utama biodiesel (trigliserida).",
+          "Kental, kuning kecokelatan.",
+          "Licin dan panas jika baru dipakai",
+        ],
+        [
+          "Metanol",
+          "🧪",
+          "Bahan",
+          "Alkohol sebagai pereaksi.",
+          "Mudah menguap dan menyala, beracun.",
+          "☠ Beracun ❗ Mudah terbakar",
+        ],
+        [
+          "Katalis KOH",
+          "⚗️",
+          "Bahan",
+          "Mempercepat reaksi tanpa habis.",
+          "Padatan putih, basa kuat.",
+          "⚠ Korosif, iritasi kulit dan mata",
+        ],
+        [
+          "Air",
+          "💧",
+          "Bahan",
+          "Pelarut dan media pencuci.",
+          "Bening, tidak berwarna.",
+          "Aman",
+        ],
+        [
+          "Gliserol",
+          "🟤",
+          "Produk samping",
+          "Produk samping reaksi, dipakai sabun dan kosmetik.",
+          "Lebih berat dan lebih kental dari biodiesel.",
+          "Aman jika ditangani wajar",
+        ],
+      ];
+      const APD = [
+        [
+          "🧤",
+          "Sarung tangan laboratorium",
+          "Melindungi kulit dari KOH dan metanol",
+        ],
+        [
+          "🥼",
+          "Jas laboratorium",
+          "Melindungi tubuh dan pakaian dari percikan",
+        ],
+        [
+          "🥽",
+          "Kacamata keselamatan",
+          "Melindungi mata dari percikan bahan kimia",
+        ],
+        [
+          "🌬️",
+          "Ventilasi dan lemari asam",
+          "Mengalirkan uap metanol yang beracun",
+        ],
+      ];
+      const MIS = [
+        {
+          t: "Transesterifikasi Tahap 1",
+          q: [
+            "Pada tahap 1, trigliserida bereaksi dengan metanol menghasilkan...",
+            [
+              "Metil ester dan gliserol",
+              "Air dan garam",
+              "Hanya gliserol",
+              "Gas oksigen",
+            ],
+            0,
+            "Benar: metil ester (biodiesel) dan gliserol.",
+          ],
+        },
+        {
+          t: "Transesterifikasi Tahap 2",
+          q: [
+            "Mengapa dilakukan tahap kedua?",
+            [
+              "Menyempurnakan reaksi sisa trigliserida",
+              "Untuk menghilangkan warna",
+              "Menambah air",
+              "Mendinginkan campuran",
+            ],
+            0,
+            "Tahap 2 mengubah sisa trigliserida yang belum bereaksi sehingga metil ester bertambah.",
+          ],
+        },
+        {
+          t: "Pemisahan Produk",
+          q: [
+            "Lapisan atas pada corong pisah umumnya adalah...",
+            [
+              "Biodiesel (metil ester)",
+              "Gliserol",
+              "Air sabun",
+              "Katalis padat",
+            ],
+            0,
+            "Biodiesel lebih ringan sehingga berada di atas, gliserol lebih berat di bawah.",
+          ],
+        },
+        {
+          t: "Pemurnian Biodiesel",
+          q: [
+            "Tujuan utama pemurnian adalah...",
+            [
+              "Mengurangi pengotor dari biodiesel",
+              "Menambah gliserol",
+              "Mengubah jadi minyak goreng",
+              "Menambah metanol",
+            ],
+            0,
+            "Pemurnian mengurangi sisa pengotor agar kualitas membaik, lalu perlu diuji di laboratorium.",
+          ],
+        },
+      ];
+      const QZ = [
+        [
+          "Biodiesel adalah...",
+          [
+            "Bensin dari minyak bumi",
+            "Metil ester asam lemak dari minyak atau lemak",
+            "Gas LPG",
+            "Batu bara cair",
+          ],
+          1,
+          "Biodiesel berupa FAME (Fatty Acid Methyl Ester).",
+        ],
+        [
+          "Bahan baku biodiesel dalam praktikum ini?",
+          ["Pasir", "Air laut", "Minyak jelantah", "Oli bekas"],
+          2,
+          "Minyak jelantah kaya trigliserida.",
+        ],
+        [
+          "Fungsi metanol dalam transesterifikasi?",
+          [
+            "Pereaksi alkohol pembentuk metil ester",
+            "Pewarna",
+            "Pendingin",
+            "Pengawet",
+          ],
+          0,
+          "Metanol mengganti gliserol pada trigliserida menjadi metil ester.",
+        ],
+        [
+          "Fungsi katalis KOH?",
+          [
+            "Menjadi hasil utama",
+            "Mempercepat reaksi",
+            "Menambah warna",
+            "Memisahkan lapisan",
+          ],
+          1,
+          "Katalis mempercepat reaksi tanpa menjadi hasil akhir.",
+        ],
+        [
+          "Transesterifikasi adalah...",
+          [
+            "Reaksi pertukaran gugus alkohol pada ester",
+            "Pembakaran",
+            "Penguapan air",
+            "Penyaringan",
+          ],
+          0,
+          "Trigliserida berubah menjadi ester lain dengan alkohol.",
+        ],
+        [
+          "Perbedaan tahap 1 dan 2?",
+          [
+            "Tahap 2 hanya mencuci",
+            "Tahap 2 menyempurnakan sisa yang belum bereaksi",
+            "Tidak ada beda",
+            "Tahap 1 pemurnian",
+          ],
+          1,
+          "Keduanya reaksi berbeda yang saling berhubungan.",
+        ],
+        [
+          "Gliserol dalam proses ini adalah...",
+          ["Produk samping", "Bahan baku utama", "Katalis", "Pelarut"],
+          0,
+          "Gliserol terbentuk bersama metil ester.",
+        ],
+        [
+          "Pemisahan memanfaatkan...",
+          [
+            "Warna",
+            "Bau",
+            "Perbedaan massa jenis dan kelarutan",
+            "Bentuk wadah",
+          ],
+          2,
+          "Biodiesel dan gliserol tidak bercampur dan massa jenisnya berbeda.",
+        ],
+        [
+          "Mengapa biodiesel dimurnikan?",
+          [
+            "Mengurangi pengotor dan meningkatkan kualitas",
+            "Menambah volume limbah",
+            "Menghilangkan sifat bahan bakar",
+            "Menambah metanol",
+          ],
+          0,
+          "Pengotor dapat menurunkan kualitas bahan bakar.",
+        ],
+        [
+          "Manfaat lingkungan biodiesel?",
+          [
+            "Menambah limbah minyak",
+            "Terbarukan dan memanfaatkan limbah jelantah",
+            "Memakai batu bara",
+            "Tidak ada",
+          ],
+          1,
+          "Memanfaatkan limbah dan berasal dari sumber terbarukan.",
+        ],
+      ];
+      const mp = () => S.mq.reduce((a, x) => a + (x ? 25 : 0), 0),
+        icep = () => Math.min(100, S.is || 0),
+        qp = () => S.q * 10;
+      const fin = () => Math.round(icep() * 0.2 + mp() * 0.4 + qp() * 0.4);
+      function steps() {
+        return (
+          (S.ip >= 4 ? 1 : 0) +
+          (S.k3 ? 1 : 0) +
+          S.mq.filter((x) => x !== null).length +
+          (S.reveal ? 1 : 0) +
+          (S.qdone ? 1 : 0)
+        );
+      }
+      function upd() {
+        $("#pb").style.width = (steps() / 8) * 100 + "%";
+        $("#sc").textContent = "Skor " + (icep() + mp() + qp());
+      }
+      function go(s) {
+        S.scr = s;
+        V[s]();
+        upd();
+        scrollTo(0, 0);
+        try {
+          mood(s);
+          setSong(s);
+        } catch (e) {}
+      }
+      const V = {
+        welcome() {
+          $("#app").innerHTML =
+            `<div class="card c"><div class="flask">🧪</div><div style="font-size:30px">🛢️ ➜ ⚡</div><h1>BIODIESEL VIRTUAL LAB</h1><h2>From Waste to Renewable Energy</h2><p class="mu">Eksplorasi Energi Terbarukan dari Minyak Jelantah · Projek IPAS SMK</p><button class="g" onclick="startMus();go('id')">Mulai Eksplorasi</button><p class="mu" style="font-size:12px">Seluruh isi adalah simulasi edukatif, bukan petunjuk eksperimen sungguhan.</p></div>`;
+        },
+        id() {
+          $("#app").innerHTML =
+            `<div class="card">${bot("Halo! Sebelum masuk lab, kenalan dulu ya.")}<input id="nm" placeholder="Nama atau nama panggilan" value="${S.name}"><input id="kl" placeholder="Kelas / rombel" value="${S.cls}"><button onclick="S.name=$('#nm').value.trim();S.cls=$('#kl').value.trim();if(!S.name||!S.cls){alert('Isi nama dan kelas dulu ya.');return}go('ice')">Masuk Laboratorium</button></div>`;
+        },
+        ice() {
+          if (S.ii >= 5) {
+            $("#app").innerHTML =
+              `<div class="card c"><h2>🎉 Skor: ${S.ice}/5</h2><h1 style="font-size:30px">Awesome! Kamu siap menjadi Biodiesel Explorer!</h1><button class="g" onclick="go('hub')">Lanjut ke Praktikum</button></div>`;
+            confetti();
+            beep(880, 0.4);
+            return;
+          }
+          const q = ICE[S.ii];
+          $("#app").innerHTML =
+            `<div class="card c"><div class="mu">MITOS ATAU FAKTA? · ${S.ii + 1}/5</div><h2 style="min-height:90px">${q[0]}</h2><div id="fb"></div><button id="b1" onclick="ia(0)">MITOS</button> <button id="b2" class="g" onclick="ia(1)">FAKTA</button></div>`;
+        },
+        hub() {
+          const ok = (i) => S.mq[i] !== null;
+          const lk = (i) => !S.k3 || (i > 0 && !ok(i - 1));
+          $("#app").innerHTML =
+            `<div class="card">${bot(!S.k3 ? "Selesaikan misi K3 dulu sebelum masuk ruang praktikum." : "Pilih misi berikutnya. Kerjakan berurutan ya!")}<div class="grid">
+<div class="tile" onclick="go('kat')"><div class="e">📖</div>Katalog Alat dan Bahan</div>
+<div class="tile ${S.k3 ? "done" : ""}" onclick="go('k3')"><div class="e">🦺</div>Misi K3 ${S.k3 ? "✔" : ""}</div>
+${MIS.map((m, i) => `<div class="tile ${lk(i) ? "lock" : ""} ${ok(i) ? "done" : ""}" onclick="go('m${i}')"><div class="e">${["⚗️", "🔁", "🏺", "💧"][i]}</div>Misi ${i + 1}: ${m.t} ${ok(i) ? "✔" : ""}</div>`).join("")}
+<div class="tile ${S.mq.includes(null) ? "lock" : ""} ${S.reveal ? "done" : ""}" onclick="S.reveal=1;go('reveal')"><div class="e">🍾</div>Biodiesel Reveal</div>
+<div class="tile ${S.reveal ? "" : "lock"} ${S.qdone ? "done" : ""}" onclick="startQ()"><div class="e">📝</div>Quiz Zone</div>
+<div class="tile ${S.qdone ? "" : "lock"}" onclick="go('res')"><div class="e">🏆</div>Hasil dan Sertifikat</div></div></div>
+<div class="card"><b>Area lab:</b> 🪑 Meja praktikum · 🗄️ Rak peralatan · 🧴 Rak bahan · ⚗️ Area reaksi · 🏺 Area pemisahan · 🍾 Area hasil akhir</div>`;
+        },
+        kat() {
+          const c = CAT[S.kat];
+          $("#app").innerHTML =
+            `<div class="card"><h2>Katalog Interaktif</h2><div class="lab"><div class="grid">${CAT.map((x, i) => `<div class="tile ${i == S.kat ? "on" : ""}" onclick="S.kat=${i};V.kat()"><div class="e">${x[1]}</div><small>${x[0]}</small></div>`).join("")}</div><div class="card"><div style="font-size:60px">${c[1]}</div><h2>${c[0]}</h2><span class="chip">${c[2]}</span><p><b>Fungsi:</b> ${c[3]}</p><p><b>Karakteristik:</b> ${c[4]}</p><p><b>Keselamatan:</b> ${c[5]}</p></div></div><button class="o" onclick="go('hub')">← Kembali ke Lab</button></div>`;
+        },
+        k3() {
+          $("#app").innerHTML =
+            `<div class="card">${bot("Keselamatan nomor satu! Klik setiap perlengkapan untuk memakainya.")}<div class="grid">${APD.map((a, i) => `<div class="tile ${S.apd[i] ? "done" : ""}" onclick="S.apd[${i}]=!S.apd[${i}];beep(600);V.k3()"><div class="e">${a[0]}</div><b>${a[1]}</b><br><small>${a[2]}</small><br>${S.apd[i] ? "✔ Siap" : "Belum"}</div>`).join("")}</div><div class="warn">☠ <b>Metanol:</b> beracun, mudah terbakar, uapnya berbahaya. ⚠ <b>KOH:</b> basa kuat, korosif bagi kulit dan mata. Ini simulasi, jangan mencoba di rumah.</div><div id="kw"></div><button onclick="ck()">Periksa Keselamatan</button> <button class="o" onclick="go('hub')">← Lab</button></div>`;
+        },
+        reveal() {
+          $("#app").innerHTML =
+            `<div class="card c"><h1 style="font-size:36px">BIODIESEL REVEAL!</h1><div class="lab"><div><div class="mu">Sebelum</div><div class="bottle"><div style="position:absolute;bottom:0;width:100%;height:80%;background:linear-gradient(#6b4a1e,#3b2810)"></div></div>Minyak jelantah</div><div><div class="mu">Sesudah</div><div class="bottle"><i></i></div>Biodiesel hasil simulasi</div></div><div style="text-align:left"><p><b>Produk:</b> Biodiesel · <b>Nama kimia:</b> Fatty Acid Methyl Ester (FAME)<br><b>Bahan baku:</b> Minyak jelantah · <b>Produk samping:</b> Gliserol</p><p><b>Manfaat:</b> energi alternatif terbarukan dan memanfaatkan limbah minyak jelantah.</p><div class="warn">Catatan: tampilan visual simulasi tidak membuktikan kualitas atau kelayakan bahan bakar tanpa pengujian laboratorium.</div></div><button class="g" onclick="go('hub')">Lanjut ke Quiz Zone</button></div>`;
+          confetti();
+        },
+        quiz() {
+          if (S.qi >= 10) {
+            S.qdone = 1;
+            clearInterval(S.timer);
+            $("#app").innerHTML =
+              `<div class="card c"><h2>Skor Kuis: ${S.q * 10}/100</h2><p>Benar ${S.q} dari 10 soal.</p><button class="g" onclick="go('res')">Lihat Hasil dan Sertifikat</button></div>`;
+            confetti();
+            return;
+          }
+          const q = QZ[S.qi];
+          S.qa = null;
+          $("#app").innerHTML =
+            `<div class="card"><div class="pg" style="margin-bottom:8px"><i style="width:${S.qi * 10}%"></i></div><div class="mu">Soal ${S.qi + 1}/10 <label style="float:right"><input type="checkbox" style="width:auto" ${S.tm ? "checked" : ""} onchange="S.tm=this.checked;V.quiz()"> Timer 25 dtk <span id="tm"></span></label></div><h2>${q[0]}</h2>${q[1].map((o, i) => `<button class="opt" onclick="qans(${i})">${"ABCD"[i]}. ${o}</button>`).join("")}<div id="fq"></div></div>`;
+          clearInterval(S.timer);
+          if (S.tm) {
+            S.tl = 25;
+            S.timer = setInterval(() => {
+              S.tl--;
+              const e = $("#tm");
+              if (e) e.textContent = S.tl + "s";
+              if (S.tl <= 0) {
+                clearInterval(S.timer);
+                qans(-1);
+              }
+            }, 1000);
+          }
+        },
+        res() {
+          const f = fin();
+          $("#app").innerHTML =
+            `<div class="card"><h2>Pencapaian</h2><div class="grid"><div class="tile">Ice breaking<br><b>${icep()}</b></div><div class="tile">Misi praktikum<br><b>${mp()}</b></div><div class="tile">Nilai kuis<br><b>${qp()}</b></div><div class="tile">Nilai akhir<br><b>${f}</b></div></div></div>
+<div class="card cert"><div style="font-size:50px">🏅</div><h1 style="font-size:30px">SERTIFIKAT</h1><p>Diberikan kepada</p><h2>${S.name || "Siswa"}</h2><p>Kelas ${S.cls || "-"}</p><p>atas keberhasilan menyelesaikan <b>Biodiesel Virtual Lab</b><br>Projek IPAS · Transesterifikasi Dua Tahap</p><span class="chip" style="font-size:16px">🌿 Badge: Biodiesel Explorer</span><p>Nilai akhir: <b style="font-size:26px">${f}</b></p><small class="mu">${new Date().toLocaleDateString("id-ID", { dateStyle: "long" })}</small></div><div class="card np c"><p class="mu">Untuk menyimpan atau mencetak sertifikat, gunakan menu Export → PDF pada halaman artefak ini.</p><button class="o" onclick="go('hub')">← Ke Lab</button> <button onclick="reset()">Ulangi dari Awal</button></div>`;
+          confetti();
+        },
+      };
+      function reset() {
+        const k = S;
+        S = {
+          scr: "welcome",
+          name: k.name,
+          cls: k.cls,
+          ice: 0,
+          ii: 0,
+          mq: [null, null, null, null],
+          act: [0, 0, 0, 0],
+          apd: {},
+          k3: 0,
+          kat: 0,
+          bk: [],
+          q: 0,
+          qi: 0,
+          qa: null,
+          timer: 0,
+          tl: 0,
+          seen: {},
+          clean: 6,
+        };
+        go("welcome");
+      }
+      function ia(v) {
+        const q = ICE[S.ii],
+          ok = v == q[1];
+        if (ok) S.ice++;
+        ok ? hore() : beep(200, 0.25);
+        $("#b1").disabled = $("#b2").disabled = true;
+        $("#fb").innerHTML =
+          `<div class="${ok ? "ok" : "no"} card">${ok ? "✔ Benar! " : "✘ Belum tepat. "}${q[2]}</div><button onclick="S.ii++;V.ice();upd()">Lanjut ➜</button>`;
+        upd();
+      }
+      function ck() {
+        const miss = APD.filter((a, i) => !S.apd[i]).map((a) => a[1]);
+        if (miss.length) {
+          beep(200, 0.3);
+          $("#kw").innerHTML =
+            `<div class="warn">⛔ Belum aman! Lengkapi: ${miss.join(", ")}.</div>`;
+        } else {
+          S.k3 = 1;
+          beep(900, 0.3);
+          confetti();
+          $("#kw").innerHTML =
+            `<div class="ok card">✔ Semua syarat K3 terpenuhi. Ruang praktikum terbuka!</div>`;
+          upd();
+        }
+      }
+      function startQ() {
+        S.qi = 0;
+        S.q = 0;
+        go("quiz");
+      }
+      function qans(i) {
+        if (S.qa !== null) return;
+        clearInterval(S.timer);
+        S.qa = i;
+        const q = QZ[S.qi];
+        document.querySelectorAll(".opt").forEach((b, j) => {
+          b.disabled = true;
+          if (j == q[2]) b.classList.add("ok");
+          else if (j == i) b.classList.add("no");
+        });
+        if (i == q[2]) S.q++;
+        i == q[2] ? hore() : beep(200, 0.25);
+        $("#fq").innerHTML =
+          `<p>${i == -1 ? "⏰ Waktu habis. " : i == q[2] ? "✔ Benar! " : "✘ Kurang tepat. "}${q[3]}</p><button onclick="S.qi++;V.quiz();upd()">${S.qi == 9 ? "Selesai" : "Soal berikutnya ➜"}</button>`;
+        upd();
+      }
+      /* Missions */
+      function stage(i) {
+        if (i == 0) {
+          const n = ["🛢️ Minyak jelantah", "🧪 Metanol", "⚗️ Katalis KOH"];
+          return `<p class="mu">Seret (atau ketuk) bahan ke gelas kimia. Tidak ada takaran karena ini model konseptual.</p><div class="grid">${n.map((x, k) => `<div class="tile" draggable="true" ondragstart="event.dataTransfer.setData('t','${k}')" onclick="addB(${k})">${x}</div>`).join("")}</div><div class="stage"><div class="beaker" ondragover="event.preventDefault()" ondrop="event.preventDefault();addB(+event.dataTransfer.getData('t'))"><div class="liq" id="lq" style="height:${S.bk.length * 25}%"></div></div><div class="mol" id="mol"><div class="gb"></div>${[1, 2, 3].map(() => '<div class="ch">asam lemak</div>').join("")}</div></div><p id="bi">Di gelas: ${S.bk.map((k) => n[k]).join(", ") || "kosong"}</p><div class="eq">Trigliserida + 3 CH₃OH —(KOH)→ 3 Metil ester (biodiesel) + Gliserol</div><button id="run" ${S.bk.length < 3 ? "disabled" : ""} onclick="runR(0)">▶ Jalankan Reaksi</button><div id="rs"></div>`;
+        }
+        if (i == 1)
+          return `<p>Hasil tahap 1 dijadikan bahan tahap 2. Kamu mengamati bahwa sebagian trigliserida masih tersisa.</p><div id="bars"><div class="bar" style="width:70%">Tahap 1: metil ester ± lebih banyak, trigliserida masih tersisa</div></div><p class="mu" style="font-size:12px">Grafik bersifat ilustrasi konsep, bukan data hasil eksperimen.</p><button onclick="runR(1)">▶ Jalankan Tahap 2 (reaksi lanjutan)</button><div id="rs"></div>`;
+        if (i == 2)
+          return `<p>Klik setiap lapisan untuk melihat informasinya.</p><div class="stage"><svg class="fun" viewBox="0 0 150 220"><path d="M30 10h90v50L90 130v50h-30v-50L30 60z" fill="none" stroke="var(--tq)" stroke-width="4"/><g class="lay" onclick="lay(0)"><path d="M33 20h84v38H33z" fill="#f5b82e"/><text x="75" y="44" font-size="11" text-anchor="middle">Biodiesel</text></g><g class="lay" onclick="lay(1)"><path d="M34 60h82l-26 68H60z" fill="#8a5a2b"/><text x="75" y="100" font-size="11" fill="#fff" text-anchor="middle">Gliserol</text></g></svg><div class="card" id="rs" style="flex:1;min-width:200px">Pilih lapisan…</div></div>`;
+        return `<p>Klik “Tahap Pemurnian” untuk melihat pengotor berkurang (model konseptual).</p><div class="stage"><div class="bottle" style="height:150px"><div id="pl" style="position:absolute;bottom:0;width:100%;height:80%;background:linear-gradient(#e8b53c,#c98b0a)"></div></div><div class="card" style="flex:1;min-width:200px"><b>Pengotor:</b><div id="ds"></div><button onclick="pur()">🧼 Tahap Pemurnian</button><div id="rs"></div></div></div>`;
+      }
+      function addB(k) {
+        if (S.bk.includes(k)) return;
+        S.bk.push(k);
+        beep(500);
+        const n = ["Minyak jelantah", "Metanol", "Katalis KOH"];
+        $("#lq").style.height = S.bk.length * 25 + "%";
+        $("#bi").textContent = "Di gelas: " + S.bk.map((x) => n[x]).join(", ");
+        if (S.bk.length == 3) $("#run").disabled = false;
+      }
+      function runR(i) {
+        beep(700, 0.5);
+        if (i == 0) {
+          $("#mol").classList.add("go");
+          $("#rs").innerHTML =
+            `<div class="card"><b>Hasil tahap 1:</b> terbentuk metil ester dan gliserol. Namun sebagian trigliserida mungkin belum bereaksi.<br><button class="o" onclick="alert('Reaksi transesterifikasi: ester trigliserida bertukar gugus dengan metanol sehingga terbentuk tiga metil ester dan satu gliserol. KOH hanya mempercepat dan tidak habis bereaksi.')">Lihat Penjelasan Ilmiah</button></div>`;
+          S.act[0] = 1;
+        }
+        if (i == 1) {
+          $("#bars").innerHTML +=
+            `<div class="bar" style="width:95%">Tahap 2: metil ester meningkat, sisa trigliserida makin sedikit</div>`;
+          $("#rs").innerHTML =
+            `<div class="card">Tahap 2 adalah reaksi tersendiri yang memakai hasil tahap 1. Sisa trigliserida diubah lagi sehingga pembentukan metil ester meningkat.</div>`;
+          S.act[1] = 1;
+        }
+        qa(i);
+      }
+      function lay(k) {
+        S.seen[k] = 1;
+        $("#rs").innerHTML = k
+          ? `<b>Lapisan bawah: gliserol dan komponen lain</b><br>Lebih berat dan kental, berwarna gelap. Merupakan produk samping, dapat dimanfaatkan untuk sabun.`
+          : `<b>Lapisan atas: biodiesel (metil ester)</b><br>Lebih ringan dan encer, kuning keemasan. Ini produk utama.`;
+        if (S.seen[0] && S.seen[1]) {
+          S.act[2] = 1;
+          qa(2);
+        }
+      }
+      function pur() {
+        if (S.clean > 0) S.clean--;
+        beep(600);
+        dsp();
+        $("#pl").style.background = `linear-gradient(#f0c040,#d99a0a)`;
+        if (!S.clean) {
+          $("#rs").innerHTML =
+            "<p>✔ Pengotor sangat berkurang. Kualitas tetap harus diuji di laboratorium.</p>";
+          S.act[3] = 1;
+          qa(3);
+        }
+      }
+      function dsp() {
+        const d = $("#ds");
+        if (d)
+          d.innerHTML =
+            Array(S.clean).fill('<span class="dot"></span>').join("") || "—";
+      }
+      function qa(i) {
+        const el = $("#qa");
+        if (!S.act[i] || !el) return;
+        const m = MIS[i].q,
+          a = S.mq[i];
+        el.innerHTML = `<div class="card"><b>Cek pemahaman:</b> ${m[0]}${m[1].map((o, k) => `<button class="opt" ${a !== null ? "disabled" : ""} onclick="mans(${i},${k})">${o}</button>`).join("")}<div id="mf"></div></div>`;
+      }
+      function mans(i, k) {
+        const m = MIS[i].q,
+          ok = k == m[2];
+        S.mq[i] = ok ? 1 : 0;
+        ok ? hore() : beep(200, 0.25);
+        document.querySelectorAll("#qa .opt").forEach((b, j) => {
+          b.disabled = true;
+          if (j == m[2]) b.classList.add("ok");
+          else if (j == k) b.classList.add("no");
+        });
+        $("#mf").innerHTML =
+          `<p>${ok ? "✔ " : "✘ "}${m[3]}</p><button class="g" onclick="go('${i < 3 ? "hub" : "hub"}')">Selesaikan Misi ✔</button>`;
+        upd();
+      }
+      MIS.forEach(
+        (m, i) =>
+          (V["m" + i] = () => {
+            if (i == 3) S.clean = 6;
+            const say = [
+              "Tahap 1: trigliserida bereaksi dengan metanol dibantu katalis. Perhatikan struktur molekulnya!",
+              "Tahap 2 menyempurnakan reaksi. Bandingkan hasilnya dengan tahap 1.",
+              "Dua cairan tidak bercampur akan membentuk lapisan. Siapa yang di atas?",
+              "Pemurnian mengurangi pengotor supaya biodiesel lebih bersih.",
+            ][i];
+            $("#app").innerHTML =
+              `<div class="card"><h2>Misi ${i + 1}: ${m.t}</h2>${bot(say)}${stage(i)}</div><div id="qa"></div><button class="o np" onclick="go('hub')">← Lab</button>`;
+            if (i == 3) dsp();
+            S.act[i] && qa(i);
+          }),
+      );
+      /* Audio: musik latar sintetis + efek hore */
+      function ac() {
+        ctx = ctx || new AudioContext();
+        if (ctx.state == "suspended") ctx.resume();
+        return ctx;
+      }
+      function tone(f, t, d, ty, v) {
+        const c = ac(),
+          o = c.createOscillator(),
+          g = c.createGain();
+        o.type = ty;
+        o.frequency.value = f;
+        g.gain.setValueAtTime(v, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(g);
+        g.connect(c.destination);
+        o.start(t);
+        o.stop(t + d);
+      }
+      let mus = null;
+      function startMus() {
+        if (mute || mus) return;
+        try {
+          const c = ac();
+          let n = 0;
+          const mel = [0, 2, 4, 2, 5, 4, 2, 1, 0, 2, 4, 5, 7, 5, 4, 2],
+            sc = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25],
+            bs = [130.81, 98, 110, 87.31];
+          mus = setInterval(() => {
+            const t = c.currentTime,
+              i = n % 16;
+            tone(sc[mel[i]], t, 0.4, "triangle", 0.05);
+            if (i % 2 == 0)
+              tone(sc[(mel[i] + 2) % 8] / 2, t, 0.5, "sine", 0.03);
+            if (i % 4 == 0) tone(bs[((n / 4) | 0) % 4], t, 1, "sine", 0.08);
+            n++;
+          }, 260);
+        } catch (e) {}
+      }
+      function stopMus() {
+        clearInterval(mus);
+        mus = null;
+      }
+      function hore() {
+        confetti();
+        setTimeout(confetti, 300);
+        const h = document.createElement("div");
+        h.className = "hore";
+        h.textContent = "HORE! 🎉";
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 1400);
+        spin = 0.35;
+        if (mute) return;
+        try {
+          const c = ac(),
+            len = c.sampleRate * 1.6,
+            b = c.createBuffer(1, len, c.sampleRate),
+            d = b.getChannelData(0);
+          for (let i = 0; i < len; i++)
+            d[i] =
+              (Math.random() * 2 - 1) *
+              Math.pow(1 - i / len, 1.2) *
+              (0.5 + 0.5 * Math.sin(i / 180));
+          const s = c.createBufferSource();
+          s.buffer = b;
+          const f = c.createBiquadFilter();
+          f.type = "bandpass";
+          f.frequency.value = 2200;
+          const g = c.createGain();
+          g.gain.value = 0.5;
+          s.connect(f);
+          f.connect(g);
+          g.connect(c.destination);
+          s.start();
+          [523, 659, 784, 1047].forEach((x, i) =>
+            tone(x, c.currentTime + i * 0.09, 0.3, "square", 0.05),
+          );
+          const u = new SpeechSynthesisUtterance("Horeee!");
+          u.lang = "id-ID";
+          u.pitch = 1.5;
+          u.rate = 1.1;
+          speechSynthesis.cancel();
+          speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+      /* 3D: three.js */
+      let R,
+        SC,
+        CM,
+        FL,
+        LQ,
+        spin = 0,
+        px = 0,
+        tc = null;
+      const BB = [],
+        MOL = [];
+      function init3d() {
+        try {
+          const cv = document.createElement("canvas");
+          cv.id = "bg3d";
+          document.body.prepend(cv);
+          R = new THREE.WebGLRenderer({
+            canvas: cv,
+            alpha: true,
+            antialias: true,
+          });
+          R.setPixelRatio(Math.min(devicePixelRatio, 2));
+          SC = new THREE.Scene();
+          CM = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+          CM.position.set(0, 0.8, 10);
+          SC.add(new THREE.AmbientLight(0xffffff, 0.75));
+          const dl = new THREE.DirectionalLight(0xffffff, 0.9);
+          dl.position.set(4, 6, 5);
+          SC.add(dl);
+          const pl = new THREE.PointLight(0x14b8c6, 1.4, 30);
+          pl.position.set(-5, 2, 4);
+          SC.add(pl);
+          FL = new THREE.Group();
+          const gm = new THREE.MeshPhongMaterial({
+            color: 0x9ff4ee,
+            transparent: true,
+            opacity: 0.28,
+            shininess: 120,
+            specular: 0xffffff,
+          });
+          const bd = new THREE.Mesh(new THREE.SphereGeometry(1.5, 36, 28), gm),
+            nk = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.45, 0.45, 1.8, 28, 1, true),
+              gm,
+            );
+          nk.position.y = 2;
+          const rim = new THREE.Mesh(
+            new THREE.TorusGeometry(0.5, 0.07, 12, 28),
+            new THREE.MeshPhongMaterial({ color: 0xf5b82e }),
+          );
+          rim.rotation.x = Math.PI / 2;
+          rim.position.y = 2.9;
+          LQ = new THREE.Mesh(
+            new THREE.SphereGeometry(1.36, 32, 24),
+            new THREE.MeshPhongMaterial({ color: 0xf5b82e, shininess: 80 }),
+          );
+          LQ.scale.set(1, 0.62, 1);
+          LQ.position.y = -0.45;
+          const pf = new THREE.Mesh(
+            new THREE.CylinderGeometry(2.3, 2.5, 0.25, 40),
+            new THREE.MeshPhongMaterial({ color: 0x10b981 }),
+          );
+          pf.position.y = -1.9;
+          const ring = new THREE.Mesh(
+            new THREE.TorusGeometry(2.7, 0.04, 8, 60),
+            new THREE.MeshBasicMaterial({ color: 0x14b8c6 }),
+          );
+          ring.rotation.x = 1.3;
+          ring.name = "ring";
+          FL.add(bd, nk, rim, LQ, pf, ring);
+          SC.add(FL);
+          for (let i = 0; i < 14; i++) {
+            const b = new THREE.Mesh(
+              new THREE.SphereGeometry(0.07 + Math.random() * 0.12, 12, 10),
+              new THREE.MeshPhongMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.7,
+              }),
+            );
+            b.position.set(
+              (Math.random() - 0.5) * 2,
+              -1 + Math.random() * 3,
+              (Math.random() - 0.5) * 2,
+            );
+            b.userData.v = 0.01 + Math.random() * 0.02;
+            BB.push(b);
+            FL.add(b);
+          }
+          for (let i = 0; i < 9; i++) {
+            const m = new THREE.Mesh(
+              new THREE.IcosahedronGeometry(0.25 + Math.random() * 0.3, 0),
+              new THREE.MeshPhongMaterial({
+                color: [0x10b981, 0x14b8c6, 0xf5b82e][i % 3],
+                flatShading: true,
+              }),
+            );
+            m.position.set(
+              (Math.random() - 0.5) * 16,
+              (Math.random() - 0.5) * 8,
+              -4 - Math.random() * 5,
+            );
+            m.userData.r = 0.005 + Math.random() * 0.01;
+            MOL.push(m);
+            SC.add(m);
+          }
+          addEventListener("pointermove", (e) => {
+            px = e.clientX / innerWidth - 0.5;
+          });
+          addEventListener("resize", rs);
+          rs();
+          const clk = new THREE.Clock();
+          (function an() {
+            requestAnimationFrame(an);
+            const t = clk.getElapsedTime();
+            spin *= 0.97;
+            FL.rotation.y += 0.008 + spin;
+            FL.position.y =
+              (innerWidth > 800 ? -0.4 : -1.2) + Math.sin(t * 1.5) * 0.15;
+            LQ.rotation.y = t;
+            FL.getObjectByName("ring").rotation.z = t;
+            BB.forEach((b) => {
+              b.position.y += b.userData.v;
+              if (b.position.y > 1.6) b.position.y = -1;
+            });
+            MOL.forEach((m) => {
+              m.rotation.x += m.userData.r;
+              m.rotation.y += m.userData.r * 1.3;
+              m.position.y += Math.sin(t + m.position.x) * 0.003;
+            });
+            CM.position.x += (px * 3 - CM.position.x) * 0.05;
+            CM.lookAt(0, 0, 0);
+            if (tc) LQ.material.color.lerp(tc, 0.06);
+            R.render(SC, CM);
+          })();
+        } catch (e) {}
+      }
+      function rs() {
+        R.setSize(innerWidth, innerHeight, false);
+        CM.aspect = innerWidth / innerHeight;
+        CM.updateProjectionMatrix();
+        const w = innerWidth > 800;
+        FL.position.x = w ? 3.6 : 0;
+        FL.scale.setScalar(w ? 1 : 0.8);
+      }
+      function mood(s) {
+        const m = {
+          m0: 0x8a5a2b,
+          m1: 0xc98b0a,
+          m2: 0xf5b82e,
+          m3: 0xf0c040,
+          reveal: 0xffd34d,
+        };
+        tc = new THREE.Color(m[s] || 0xf5b82e);
+      }
+      /* Lagu berbeda tiap bagian */
+      const SM = [0, 2, 4, 7, 9, 12, 14, 16],
+        Sm = [0, 3, 5, 7, 10, 12, 15, 17];
+      const TH = {
+        a: [
+          261.63,
+          SM,
+          260,
+          "triangle",
+          [0, 2, 4, 2, 5, 4, 2, 1, 0, 2, 4, 5, 7, 5, 4, 2],
+        ],
+        b: [
+          329.63,
+          SM,
+          185,
+          "square",
+          [0, 4, 2, 5, 4, 7, 5, 2, 0, 3, 5, 3, 6, 5, 3, 1],
+        ],
+        c: [
+          220,
+          Sm,
+          360,
+          "sine",
+          [0, 2, 4, 5, 4, 2, 0, 2, 4, 2, 1, 0, 2, 4, 2, 0],
+        ],
+        m0: [
+          246.94,
+          Sm,
+          230,
+          "triangle",
+          [0, 2, 0, 3, 2, 4, 3, 5, 4, 3, 2, 4, 3, 2, 1, 0],
+        ],
+        m1: [
+          293.66,
+          [0, 2, 3, 5, 7, 8, 10, 12],
+          210,
+          "sine",
+          [0, 3, 5, 3, 6, 5, 3, 2, 0, 3, 5, 7, 6, 5, 3, 2],
+        ],
+        m2: [
+          261.63,
+          [0, 2, 4, 6, 7, 9, 11, 12],
+          240,
+          "triangle",
+          [0, 4, 2, 6, 4, 7, 6, 4, 2, 5, 4, 2, 0, 2, 4, 2],
+        ],
+        m3: [
+          349.23,
+          SM,
+          200,
+          "triangle",
+          [7, 5, 4, 2, 5, 4, 2, 0, 4, 2, 0, 2, 4, 5, 7, 4],
+        ],
+        q: [
+          196,
+          Sm,
+          200,
+          "square",
+          [0, 0, 3, 0, 5, 3, 0, 5, 0, 0, 4, 0, 6, 4, 0, 6],
+        ],
+        w: [
+          392,
+          SM,
+          170,
+          "triangle",
+          [0, 2, 4, 5, 7, 5, 4, 7, 5, 7, 6, 7, 5, 4, 2, 0],
+        ],
+      };
+      let cur = "a";
+      function startMus(k) {
+        if (k) cur = k;
+        if (mute || mus) return;
+        try {
+          const c = ac(),
+            T = TH[cur],
+            sc = T[1].map((i) => T[0] * 2 ** (i / 12)),
+            vol = T[3] == "square" ? 0.025 : 0.05;
+          let n = 0;
+          mus = setInterval(() => {
+            const t = c.currentTime,
+              i = n % 16;
+            tone(sc[T[4][i] % 8], t, T[2] / 700, T[3], vol);
+            if (i % 2 == 0)
+              tone(sc[(T[4][i] + 2) % 8] / 2, t, 0.5, "sine", 0.03);
+            if (i % 4 == 0)
+              tone(
+                (T[0] / 2) * 2 ** ([0, -4, -2, -7][((n / 4) | 0) % 4] / 12),
+                t,
+                1,
+                "sine",
+                0.08,
+              );
+            n++;
+          }, T[2]);
+        } catch (e) {}
+      }
+      function setSong(s) {
+        const m =
+          {
+            welcome: "a",
+            id: "a",
+            ice: "b",
+            hub: "c",
+            kat: "c",
+            k3: "c",
+            m0: "m0",
+            m1: "m1",
+            m2: "m2",
+            m3: "m3",
+            quiz: "q",
+            reveal: "w",
+            res: "w",
+          }[s] || "c";
+        if (m == cur) return;
+        cur = m;
+        if (mus) {
+          stopMus();
+          startMus();
+        }
+      }
+      /* Ice breaking banyak */
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+      const EM = [
+        [
+          "🛢️ ➜ ⚡",
+          "Minyak jelantah bisa diolah menjadi...",
+          ["Bensin murni", "Biodiesel", "Plastik"],
+          1,
+        ],
+        [
+          "🧪☠️🔥",
+          "Bahan yang beracun dan mudah terbakar adalah...",
+          ["Metanol", "Air", "Gliserol"],
+          0,
+        ],
+        [
+          "🥼🧤🥽",
+          "Perlengkapan keselamatan ini disebut...",
+          ["ATK", "APD", "APK"],
+          1,
+        ],
+      ];
+      const ORD = [
+        "Siapkan APD",
+        "Reaksi tahap 1",
+        "Reaksi tahap 2",
+        "Pemisahan",
+        "Pemurnian",
+      ];
+      function addIs(n) {
+        S.is = Math.min(100, (S.is || 0) + n);
+        upd();
+      }
+      V.ice = function () {
+        const p = S.ip || 0,
+          A = $("#app"),
+          hd = (n) =>
+            `<div class="mu">Ice Breaking ${n}/4 · Skor ${icep()}</div>`;
+        if (p == 0) {
+          if (S.ii >= 5) {
+            S.ip = 1;
+            return V.ice();
+          }
+          const q = ICE[S.ii];
+          A.innerHTML = `<div class="card c">${hd(1)}<div class="mu">MITOS ATAU FAKTA? · ${S.ii + 1}/5</div><h2 style="min-height:90px">${q[0]}</h2><div id="fb"></div><button id="b1" onclick="ia(0)">MITOS</button> <button id="b2" class="g" onclick="ia(1)">FAKTA</button></div>`;
+        } else if (p == 1) {
+          if (S.ei === undefined) S.ei = 0;
+          if (S.ei >= 3) {
+            S.ip = 2;
+            return V.ice();
+          }
+          const q = EM[S.ei];
+          A.innerHTML = `<div class="card c">${hd(2)}<h2>TEBAK EMOJI · ${S.ei + 1}/3</h2><div style="font-size:54px">${q[0]}</div><p>${q[1]}</p><div id="fb"></div>${q[2].map((o, i) => `<button class="opt" onclick="ea(${i})">${o}</button>`).join("")}</div>`;
+        } else if (p == 2) {
+          S.oi = 0;
+          S.oe = 0;
+          A.innerHTML = `<div class="card c">${hd(3)}<h2>URUTKAN PRAKTIKUM</h2><p class="mu">Ketuk langkah sesuai urutan yang benar!</p><div class="grid">${[3, 0, 4, 2, 1].map((i) => `<button class="o" onclick="oa(this,${i})">${ORD[i]}</button>`).join("")}</div><div id="fb"></div></div>`;
+        } else if (p == 3) {
+          A.innerHTML = `<div class="card c">${hd(4)}<h2>POP GELEMBUNG! 🫧</h2><p class="mu">Pecahkan sebanyak mungkin gelembung dalam 12 detik.</p><div id="arena" style="position:relative;height:260px;overflow:hidden;border-radius:16px;background:rgba(20,184,198,.15)"></div><p>Gelembung: <b id="pp">0</b> · Waktu: <b id="pt">12</b></p><button id="ps" class="g" onclick="popGame()">▶ Mulai</button></div>`;
+        } else {
+          A.innerHTML = `<div class="card c"><h2>🎉 Skor ice breaking: ${icep()}/100</h2><h1 style="font-size:30px">Awesome! Kamu siap menjadi Biodiesel Explorer!</h1><button class="g" onclick="go('hub')">Lanjut ke Praktikum</button></div>`;
+          confetti();
+          beep(880, 0.4);
+        }
+      };
+      function ia(v) {
+        const q = ICE[S.ii],
+          ok = v == q[1];
+        if (ok) {
+          addIs(8);
+          hore();
+        } else beep(200, 0.25);
+        $("#b1").disabled = $("#b2").disabled = true;
+        $("#fb").innerHTML =
+          `<div class="${ok ? "ok" : "no"} card">${ok ? "✔ Benar! " : "✘ Belum tepat. "}${q[2]}</div><button onclick="S.ii++;V.ice()">Lanjut ➜</button>`;
+      }
+      function ea(i) {
+        const q = EM[S.ei],
+          ok = i == q[3];
+        if (ok) {
+          addIs(8);
+          hore();
+        } else beep(200, 0.25);
+        document.querySelectorAll(".opt").forEach((b, j) => {
+          b.disabled = true;
+          if (j == q[3]) b.classList.add("ok");
+          else if (j == i) b.classList.add("no");
+        });
+        $("#fb").innerHTML =
+          `<button onclick="S.ei++;V.ice()">Lanjut ➜</button>`;
+      }
+      function oa(b, i) {
+        if (i == S.oi) {
+          b.disabled = true;
+          b.classList.add("ok");
+          beep(600 + S.oi * 80);
+          S.oi++;
+          if (S.oi == 5) {
+            const g = Math.max(10, 18 - S.oe * 2);
+            addIs(g);
+            hore();
+            $("#fb").innerHTML =
+              `<p>✔ Urutan benar! +${g} poin</p><button onclick="S.ip=3;V.ice()">Lanjut ➜</button>`;
+          }
+        } else {
+          S.oe++;
+          beep(200, 0.2);
+          b.classList.add("no");
+          setTimeout(() => b.classList.remove("no"), 400);
+        }
+      }
+      function popGame() {
+        let n = 0,
+          t = 12;
+        $("#ps").disabled = true;
+        const ar = $("#arena");
+        let sp, tm;
+        const stop = () => {
+          clearInterval(sp);
+          clearInterval(tm);
+        };
+        sp = setInterval(() => {
+          if (!$("#arena")) return stop();
+          const b = document.createElement("button");
+          b.textContent = "🫧";
+          b.style.cssText = `position:absolute;bottom:-40px;left:${Math.random() * 85}%;font-size:34px;background:none;box-shadow:none;padding:0;animation:rise 3s linear forwards`;
+          b.onclick = () => {
+            n++;
+            beep(500 + Math.random() * 500, 0.08);
+            b.textContent = "💥";
+            b.disabled = true;
+            setTimeout(() => b.remove(), 150);
+            $("#pp").textContent = n;
+          };
+          ar.appendChild(b);
+          setTimeout(() => b.remove(), 3100);
+        }, 380);
+        tm = setInterval(() => {
+          if (!$("#pt")) return stop();
+          t--;
+          $("#pt").textContent = t;
+          if (t <= 0) {
+            stop();
+            const g = Math.min(18, n);
+            addIs(g);
+            hore();
+            $("#arena").innerHTML =
+              `<h2 style="padding-top:90px">Selesai! +${g} poin</h2>`;
+            $("#ps").outerHTML =
+              '<button class="g" onclick="S.ip=4;V.ice()">Lanjut ➜</button>';
+          }
+        }, 1000);
+      }
+      /* Animasi penutup */
+      function finale() {
+        const o = document.createElement("div");
+        o.className = "fin";
+        const L = [
+          "🛢️ Dari limbah minyak jelantah…",
+          "⚗️ lewat transesterifikasi dua tahap…",
+          "⚡ menjadi energi terbarukan.",
+          "Terima kasih, " + esc(S.name || "Explorer") + "! 🌿",
+          "Biodiesel Explorer · From Waste to Renewable Energy",
+        ];
+        o.innerHTML =
+          L.map(
+            (l, i) =>
+              `<div class="fl" style="animation-delay:${i * 2}s">${l}</div>`,
+          ).join("") +
+          '<button class="g" style="opacity:0;animation:fi 1s 11s forwards" onclick="this.parentNode.remove()">Tutup ✕</button>';
+        document.body.appendChild(o);
+        spin = 0.5;
+        for (let b = 0; b < 8; b++)
+          setTimeout(() => {
+            const x = 10 + Math.random() * 80,
+              y = 15 + Math.random() * 40,
+              col = ["#f5b82e", "#10b981", "#14b8c6", "#fff"][b % 4];
+            for (let k = 0; k < 16; k++) {
+              const s = document.createElement("i");
+              s.className = "fw";
+              const a = (k / 16) * 6.28;
+              s.style.cssText = `left:${x}%;top:${y}%;background:${col};--x:${Math.cos(a) * 90}px;--y:${Math.sin(a) * 90}px`;
+              o.appendChild(s);
+              setTimeout(() => s.remove(), 1500);
+            }
+            beep(300 + b * 60, 0.2);
+          }, b * 1400);
+      }
+      const r0 = V.res;
+      V.res = function () {
+        r0();
+        document
+          .querySelector(".np")
+          .insertAdjacentHTML(
+            "afterbegin",
+            '<button class="g" onclick="finale()">🎬 Putar Animasi Penutup</button> ',
+          );
+        if (!S.finDone) {
+          S.finDone = 1;
+          setTimeout(finale, 1800);
+        }
+      };
+      /* Perbaikan: Pop Gelembung dan Biodiesel Reveal */
+      function popGame() {
+        let n = 0,
+          t = 12,
+          sp,
+          tm;
+        $("#ps").disabled = true;
+        const ar = $("#arena");
+        ar.innerHTML = "";
+        $("#pp").textContent = 0;
+        if (!$("#pst")) {
+          const st = document.createElement("style");
+          st.id = "pst";
+          st.textContent =
+            "@keyframes rise2{to{transform:translateY(-360px)}}@keyframes bst{to{transform:scale(2.2);opacity:0}}";
+          document.head.appendChild(st);
+        }
+        const stop = () => {
+          clearInterval(sp);
+          clearInterval(tm);
+        };
+        const spawn = () => {
+          const A = $("#arena");
+          if (!A) return stop();
+          const z = 46 + Math.random() * 30,
+            b = document.createElement("div");
+          b.style.cssText = `position:absolute;bottom:-90px;left:${Math.random() * (A.clientWidth - z)}px;width:${z}px;height:${z}px;border-radius:50%;cursor:pointer;touch-action:manipulation;border:2px solid #fff;background:radial-gradient(circle at 30% 30%,#fff,rgba(20,184,198,.55));box-shadow:0 0 14px rgba(20,184,198,.6);animation:rise2 ${2.4 + Math.random() * 1.2}s linear forwards`;
+          b.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            if (b.dataset.p) return;
+            b.dataset.p = 1;
+            n++;
+            $("#pp").textContent = n;
+            beep(450 + Math.random() * 500, 0.08);
+            const r = b.getBoundingClientRect(),
+              q = A.getBoundingClientRect(),
+              s = document.createElement("span");
+            s.textContent = "💥";
+            s.style.cssText = `position:absolute;left:${r.left - q.left}px;top:${r.top - q.top}px;font-size:${z}px;line-height:1;pointer-events:none;animation:bst .4s forwards`;
+            A.appendChild(s);
+            b.remove();
+            setTimeout(() => s.remove(), 450);
+          });
+          A.appendChild(b);
+          setTimeout(() => b.remove(), 4000);
+        };
+        spawn();
+        sp = setInterval(() => {
+          spawn();
+          if (Math.random() < 0.4) spawn();
+        }, 450);
+        tm = setInterval(() => {
+          if (!$("#pt")) return stop();
+          t--;
+          $("#pt").textContent = t;
+          if (t <= 0) {
+            stop();
+            const g = Math.min(18, n);
+            addIs(g);
+            hore();
+            $("#arena").innerHTML =
+              `<h2 style="padding-top:90px">Selesai! ${n} gelembung pecah · +${g} poin</h2>`;
+            $("#ps").outerHTML =
+              '<button class="g" onclick="S.ip=4;V.ice()">Lanjut ➜</button>';
+          }
+        }, 1000);
+      }
+      function bot2(c1, c2, lb, dark) {
+        const P =
+          "M45 20H75V50C75 60 92 66 92 84V196Q92 210 78 210H42Q28 210 28 196V84C28 66 45 60 45 50Z";
+        return `<svg viewBox="0 0 120 225" style="width:130px;max-width:100%;height:auto;display:block;margin:auto"><defs><clipPath id="cp${lb}"><path d="${P}"/></clipPath><linearGradient id="lg${lb}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><path d="${P}" fill="rgba(255,255,255,.25)"/><g clip-path="url(#cp${lb})"><rect class="lqd" x="26" y="92" width="68" height="120" fill="url(#lg${lb})"/></g><rect x="38" y="132" width="44" height="38" rx="4" fill="#fff" opacity=".85"/><text x="60" y="155" font-size="9" font-weight="700" text-anchor="middle" fill="#134">${lb}</text><path d="${P}" fill="none" stroke="#14b8c6" stroke-width="3"/><path d="M36 96V190" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/><rect x="41" y="6" width="38" height="15" rx="4" fill="#f5b82e"/></svg>`;
+      }
+      V.reveal = function () {
+        $("#app").innerHTML =
+          `<style>@keyframes lq{from{transform:translateY(130px)}to{transform:none}}.lqd{animation:lq 2.2s ease-out forwards}</style><div class="card c"><h1 style="font-size:36px">BIODIESEL REVEAL!</h1><div style="display:flex;gap:24px;justify-content:center;flex-wrap:wrap"><div style="width:150px"><div class="mu">Sebelum</div>${bot2("#6b4a1e", "#3b2810", "Jelantah")}<b>Minyak jelantah</b></div><div style="width:150px"><div class="mu">Sesudah</div>${bot2("#ffd34d", "#f0a800", "Biodiesel")}<b>Biodiesel hasil simulasi</b></div></div><div style="text-align:left"><p><b>Produk:</b> Biodiesel · <b>Nama kimia:</b> Fatty Acid Methyl Ester (FAME)<br><b>Bahan baku:</b> Minyak jelantah · <b>Produk samping:</b> Gliserol</p><p><b>Manfaat:</b> energi alternatif terbarukan dan memanfaatkan limbah minyak jelantah.</p><div class="warn">Catatan: tampilan visual simulasi tidak membuktikan kualitas atau kelayakan bahan bakar tanpa pengujian laboratorium.</div></div><button class="g" onclick="go('hub')">Lanjut ke Quiz Zone</button></div>`;
+        confetti();
+      };
+      init3d();
+      go("welcome");
+    </script>
+  </body>
+</html>
